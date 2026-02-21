@@ -11,6 +11,7 @@ import (
 
 	mcpSDK "github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/neosh11/freelancer-mcp/internal/config"
 	"github.com/neosh11/freelancer-mcp/internal/contract"
 	"github.com/neosh11/freelancer-mcp/internal/user"
 )
@@ -102,6 +103,9 @@ func newServer() (*mcpSDK.Server, error) {
 			if input == nil {
 				input = map[string]any{}
 			}
+			if err := ensureToolAllowed(tool.Name); err != nil {
+				return nil, nil, err
+			}
 			payload, err := withRequestLock(input, func() (map[string]any, error) {
 				return handler(input)
 			})
@@ -148,7 +152,19 @@ func getMCPCapabilities(_ map[string]any) (map[string]any, error) {
 		return nil, fmt.Errorf("failed to load capabilities: %w", err)
 	}
 	payload["version"] = Version
+	payload["runtime_config"] = config.DescribeRuntimeConfig()
 	return payload, nil
+}
+
+func ensureToolAllowed(toolName string) error {
+	blocked, blockedErr := config.IsToolBlocked(toolName)
+	if blockedErr != nil {
+		return fmt.Errorf("failed to evaluate tool policy: %w", blockedErr)
+	}
+	if blocked {
+		return fmt.Errorf("tool '%s' is blocked by shared server settings", toolName)
+	}
+	return nil
 }
 
 func asReadCloser(in io.Reader) io.ReadCloser {

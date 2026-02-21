@@ -7,12 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
-)
 
-const (
-	defaultUserPrefsPath  = "data/config/user_preferences.json"
-	defaultSearchRunsPath = "data/config/search_runs.json"
-	defaultClientOpsPath  = "data/config/client_ops.json"
+	"github.com/neosh11/freelancer-mcp/internal/config"
 )
 
 func envOrDefault(key, fallback string) string {
@@ -62,11 +58,23 @@ func newRunID() string {
 }
 
 func getConfiguredBaseURL() string {
-	base := envOrDefault("FREELANCER_BASE_URL", "https://www.freelancer.com")
-	return strings.TrimRight(base, "/")
+	if fromEnv := strings.TrimSpace(os.Getenv("FREELANCER_BASE_URL")); fromEnv != "" {
+		return strings.TrimRight(fromEnv, "/")
+	}
+	settings, err := config.LoadServerSettings()
+	if err == nil && strings.TrimSpace(settings.BaseURL) != "" {
+		return strings.TrimRight(settings.BaseURL, "/")
+	}
+	return "https://www.freelancer.com"
 }
 
 func getConfiguredToken() string {
+	if value := strings.TrimSpace(os.Getenv("FREELANCER_PAT")); value != "" {
+		return value
+	}
+	if value := strings.TrimSpace(os.Getenv("FLN_PAT")); value != "" {
+		return value
+	}
 	if value := strings.TrimSpace(os.Getenv("FREELANCER_OAUTH_TOKEN")); value != "" {
 		return value
 	}

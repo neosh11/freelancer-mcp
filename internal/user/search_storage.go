@@ -19,16 +19,7 @@ func withSearchRunStore(write bool, fn func(store map[string]any) error) error {
 	searchRunStoreMu.Lock()
 	defer searchRunStoreMu.Unlock()
 
-	store := loadSearchRuns()
-	if err := fn(store); err != nil {
-		return err
-	}
-	if write {
-		if err := saveSearchRuns(store); err != nil {
-			return err
-		}
-	}
-	return nil
+	return withJSONStore(searchRunsPath(), map[string]any{"runs": map[string]any{}}, write, fn)
 }
 
 func appendRunEvent(run map[string]any, phase, detail string, pct float64, payload map[string]any) {

@@ -53,6 +53,26 @@ Key implementation outcomes:
   - Pros: battle-tested retries/timeouts/hooks, clean JSON request flow.
   - Cons: extra abstraction layer versus raw `net/http`.
 
+### 3) `github.com/gofrs/flock`
+- Reason selected: cross-platform file locking for multi-process safety (macOS/Linux/Windows).
+- Adoption snapshot (GitHub API, 2026-02-21):
+  - stars: 706
+  - forks: 77
+  - open issues: 3
+- Tradeoffs:
+  - Pros: simple, stable API for lock files; avoids OS-specific lock branches.
+  - Cons: lock-file semantics require careful path discipline.
+
+### 4) `github.com/pkg/browser`
+- Reason selected: open local settings UI URL in default browser across supported OSes.
+- Adoption snapshot (GitHub API, 2026-02-21):
+  - stars: 607
+  - forks: 117
+  - open issues: 17
+- Tradeoffs:
+  - Pros: tiny dependency, predictable cross-platform behavior.
+  - Cons: browser launch can be blocked in headless/server contexts.
+
 ## Considered but not selected
 
 ### `spf13/viper` (configuration framework)
@@ -72,3 +92,7 @@ Key implementation outcomes:
 - Live sandbox manual test:
   - `./scripts/run_live_sandbox_e2e.sh`
   - requires `FREELANCER_OAUTH_TOKEN` and defaults to sandbox base URL.
+- Live sandbox client lifecycle smoke:
+  - `./scripts/run_live_client_ops_smoke.sh`
+- Local singleton UI smoke:
+  - start `freelancer-mcp settings` twice and verify second launch reuses existing port.

@@ -6,6 +6,7 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - Keep auth mode as Freelancer Personal Access Tokens (PAT), sent via `Freelancer-OAuth-V1` header.
 - Keep MCP runtime implemented in Go only.
 - Keep user state local/private in local JSON stores by default.
+- Keep shared settings global per user profile (not per process).
 - Keep default API base URL as `https://www.freelancer.com`.
 - Keep sandbox support first-class via `FREELANCER_BASE_URL=https://www.freelancer-sandbox.com`.
 - Treat Freelancer data as API-first truth; local files are only for lightweight workflow metadata.
@@ -17,6 +18,8 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - Go MCP entrypoint: `cmd/freelancer-mcp/main.go`
 - MCP server wiring: `internal/mcp/server.go`
 - MCP contract source: `internal/contract/contract.json`
+- Shared config/settings paths + policy: `internal/config/`
+- Settings browser UI runtime: `internal/settingsui/server.go`
 - Freelancer API client: `internal/freelancer/client.go`
 - User/runtime logic: `internal/user/`
   - Preferences: `internal/user/preferences.go`
@@ -32,6 +35,8 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - Current runtime dependencies:
   - `github.com/modelcontextprotocol/go-sdk` (official MCP SDK)
   - `github.com/go-resty/resty/v2` (HTTP client with retries/backoff)
+  - `github.com/gofrs/flock` (cross-platform file locking)
+  - `github.com/pkg/browser` (cross-platform browser launch for settings UI)
 - Dependency/API research notes: `doc/dependency-research.md`
 
 ## Contract discipline
@@ -45,6 +50,7 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - Tools without `user_id` use a shared lock.
 - Search run store writes are protected by `searchRunStoreMu`.
 - Client metadata writes are protected by `clientOpsStoreMu`.
+- Cross-process file safety uses lock files via `gofrs/flock`.
 - Background search execution is async; cancellation must remain terminal-safe.
 
 ## File organization rules
@@ -62,12 +68,12 @@ go test ./...
 
 ### Live sandbox E2E (manual)
 ```bash
-FREELANCER_OAUTH_TOKEN=... ./scripts/run_live_sandbox_e2e.sh
+FREELANCER_PAT=... ./scripts/run_live_sandbox_e2e.sh
 ```
 
 ### Live sandbox client lifecycle smoke (manual)
 ```bash
-FREELANCER_OAUTH_TOKEN=... ./scripts/run_live_client_ops_smoke.sh
+FREELANCER_PAT=... ./scripts/run_live_client_ops_smoke.sh
 ```
 
 ### Run MCP server over stdio
@@ -75,7 +81,13 @@ FREELANCER_OAUTH_TOKEN=... ./scripts/run_live_client_ops_smoke.sh
 go run ./cmd/freelancer-mcp
 ```
 
+### Run shared settings UI (singleton)
+```bash
+go run ./cmd/freelancer-mcp settings
+```
+
 ## Commit discipline
 - Commit in checkpoints with clear scope (runtime, tests, docs).
 - Do not include secrets/tokens in tracked files or commit messages.
 - Stage only relevant files for each checkpoint.
+- Homebrew tap handoff notes live in `doc/homebrew-good-mcps-release.md`.

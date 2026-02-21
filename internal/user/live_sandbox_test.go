@@ -12,7 +12,7 @@ import (
 
 func TestSandboxProjectSearchLifecycle(t *testing.T) {
 	if strings.TrimSpace(getConfiguredToken()) == "" {
-		t.Skip("set FREELANCER_OAUTH_TOKEN (or FLN_OAUTH_TOKEN) to run live sandbox test")
+		t.Skip("set FREELANCER_PAT (or FLN_PAT) to run live sandbox test")
 	}
 	if strings.TrimSpace(os.Getenv("FREELANCER_BASE_URL")) == "" {
 		t.Setenv("FREELANCER_BASE_URL", "https://www.freelancer-sandbox.com")

@@ -7,47 +7,121 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/gofrs/flock"
+
+	"github.com/neosh11/freelancer-mcp/internal/config"
 )
 
 func userPreferencesPath() string {
-	return envOrDefault("FREELANCER_USER_PREFS_PATH", defaultUserPrefsPath)
+	if override := strings.TrimSpace(os.Getenv("FREELANCER_USER_PREFS_PATH")); override != "" {
+		return override
+	}
+	return config.UserPreferencesPath()
 }
 
 func searchRunsPath() string {
-	return envOrDefault("FREELANCER_SEARCH_RUNS_PATH", defaultSearchRunsPath)
+	if override := strings.TrimSpace(os.Getenv("FREELANCER_SEARCH_RUNS_PATH")); override != "" {
+		return override
+	}
+	return config.SearchRunsPath()
 }
 
 func clientOpsPath() string {
-	return envOrDefault("FREELANCER_CLIENT_OPS_PATH", defaultClientOpsPath)
+	if override := strings.TrimSpace(os.Getenv("FREELANCER_CLIENT_OPS_PATH")); override != "" {
+		return override
+	}
+	return config.ClientOpsPath()
 }
 
-func loadJSONMap(path string, fallback map[string]any) map[string]any {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return cloneOrEmptyMap(fallback)
-		}
-		return cloneOrEmptyMap(fallback)
-	}
-	var parsed map[string]any
-	if err := json.Unmarshal(raw, &parsed); err != nil {
-		return cloneOrEmptyMap(fallback)
-	}
-	if parsed == nil {
-		return cloneOrEmptyMap(fallback)
-	}
-	return parsed
-}
-
-func saveJSONMap(path string, data map[string]any) error {
+func withStoreFileLock(path string, fn func() error) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	raw, err := json.MarshalIndent(data, "", "  ")
+	lock := flock.New(config.LockPathFor(path))
+	locked, err := lock.TryLock()
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, raw, 0o644)
+	if !locked {
+		if err := lock.Lock(); err != nil {
+			return err
+		}
+	}
+	defer func() {
+		_ = lock.Unlock()
+	}()
+	return fn()
+}
+
+func loadJSONMap(path string, fallback map[string]any) map[string]any {
+	out := cloneOrEmptyMap(fallback)
+	_ = withStoreFileLock(path, func() error {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			if os.IsNotExist(err) {
+				out = cloneOrEmptyMap(fallback)
+				return nil
+			}
+			out = cloneOrEmptyMap(fallback)
+			return nil
+		}
+		var parsed map[string]any
+		if err := json.Unmarshal(raw, &parsed); err != nil {
+			out = cloneOrEmptyMap(fallback)
+			return nil
+		}
+		if parsed == nil {
+			out = cloneOrEmptyMap(fallback)
+			return nil
+		}
+		out = parsed
+		return nil
+	})
+	return out
+}
+
+func saveJSONMap(path string, data map[string]any) error {
+	return withStoreFileLock(path, func() error {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		raw, err := json.MarshalIndent(data, "", "  ")
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(path, raw, 0o644)
+	})
+}
+
+func withJSONStore(path string, fallback map[string]any, write bool, fn func(store map[string]any) error) error {
+	return withStoreFileLock(path, func() error {
+		store := cloneOrEmptyMap(fallback)
+		raw, err := os.ReadFile(path)
+		if err == nil {
+			var parsed map[string]any
+			if unmarshalErr := json.Unmarshal(raw, &parsed); unmarshalErr == nil && parsed != nil {
+				store = parsed
+			}
+		} else if !os.IsNotExist(err) {
+			return err
+		}
+
+		if err := fn(store); err != nil {
+			return err
+		}
+		if !write {
+			return nil
+		}
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		encoded, err := json.MarshalIndent(store, "", "  ")
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(path, encoded, 0o644)
+	})
 }
 
 func cloneOrEmptyMap(value map[string]any) map[string]any {

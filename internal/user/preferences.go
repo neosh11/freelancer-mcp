@@ -102,10 +102,11 @@ func SetUserPreferences(args map[string]any) (map[string]any, error) {
 		prefs["location_details"] = locationDetails
 	}
 
-	store := loadPreferencesStore()
-	users := ensureUsersMap(store)
-	users[userID] = prefs
-	if err := savePreferencesStore(store); err != nil {
+	if err := withJSONStore(userPreferencesPath(), map[string]any{"users": map[string]any{}}, true, func(store map[string]any) error {
+		users := ensureUsersMap(store)
+		users[userID] = prefs
+		return nil
+	}); err != nil {
 		return nil, err
 	}
 

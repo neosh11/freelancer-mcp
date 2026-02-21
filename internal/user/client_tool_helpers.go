@@ -13,7 +13,7 @@ func configuredFreelancerClient() (*freelancer.Client, string, error) {
 	baseURL := getConfiguredBaseURL()
 	token := getConfiguredToken()
 	if token == "" {
-		return nil, baseURL, fmt.Errorf("missing freelancer token: set FREELANCER_OAUTH_TOKEN or FLN_OAUTH_TOKEN")
+		return nil, baseURL, fmt.Errorf("missing freelancer token: set FREELANCER_PAT or FLN_PAT")
 	}
 	return freelancer.NewClient(baseURL, token), baseURL, nil
 }

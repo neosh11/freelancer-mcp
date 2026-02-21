@@ -25,7 +25,7 @@ func GetUserReadiness(args map[string]any) (map[string]any, error) {
 				"base_url":         baseURL,
 			},
 			"guidance": []any{
-				"Set FREELANCER_OAUTH_TOKEN (or FLN_OAUTH_TOKEN).",
+				"Set FREELANCER_PAT (or FLN_PAT).",
 				"For sandbox PATs, use FREELANCER_BASE_URL=https://www.freelancer-sandbox.com.",
 			},
 		}, nil

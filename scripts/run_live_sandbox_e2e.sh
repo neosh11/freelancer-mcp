@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ -z "${FREELANCER_OAUTH_TOKEN:-}" && -z "${FLN_OAUTH_TOKEN:-}" ]]; then
-  echo "Set FREELANCER_OAUTH_TOKEN (or FLN_OAUTH_TOKEN) before running this script."
+if [[ -z "${FREELANCER_PAT:-}" && -z "${FLN_PAT:-}" && -z "${FREELANCER_OAUTH_TOKEN:-}" && -z "${FLN_OAUTH_TOKEN:-}" ]]; then
+  echo "Set FREELANCER_PAT (or FLN_PAT) before running this script."
   exit 1
 fi
 

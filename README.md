@@ -31,14 +31,31 @@
 
 ## Environment
 
-- `FREELANCER_OAUTH_TOKEN` (or `FLN_OAUTH_TOKEN`) - required
-- `FREELANCER_BASE_URL` - optional, defaults to `https://www.freelancer.com`
-  - sandbox: `https://www.freelancer-sandbox.com`
+- `FREELANCER_PAT` (or `FLN_PAT`) - required
+- Backward-compatible aliases still accepted: `FREELANCER_OAUTH_TOKEN`, `FLN_OAUTH_TOKEN`
+- `FREELANCER_BASE_URL` - optional runtime override for debugging/migration
 
-Optional storage paths:
+Shared settings for all local instances are stored in:
+- macOS: `$HOME/Library/Application Support/freelancer-mcp`
+- Linux: `$HOME/.config/freelancer-mcp`
+- Windows: `%AppData%\\freelancer-mcp`
+
+Primary shared settings file:
+- `server_settings.json` (base URL + blocked tools policy)
+
+Optional advanced override (not recommended for normal usage):
+- `FREELANCER_CONFIG_DIR`
 - `FREELANCER_USER_PREFS_PATH`
 - `FREELANCER_SEARCH_RUNS_PATH`
 - `FREELANCER_CLIENT_OPS_PATH`
+
+Open shared settings UI:
+
+```bash
+./freelancer-mcp settings
+```
+
+The settings UI is singleton per user. If already running, launching again re-opens the same UI.
 
 ## Client award recommendation
 
@@ -64,7 +81,7 @@ go test ./...
 Live sandbox E2E (manual, networked):
 
 ```bash
-FREELANCER_OAUTH_TOKEN=YOUR_SANDBOX_PAT \
+FREELANCER_PAT=YOUR_SANDBOX_PAT \
 FREELANCER_BASE_URL=https://www.freelancer-sandbox.com \
 ./scripts/run_live_sandbox_e2e.sh
 ```
@@ -72,7 +89,7 @@ FREELANCER_BASE_URL=https://www.freelancer-sandbox.com \
 Live sandbox client-ops smoke (manual, networked):
 
 ```bash
-FREELANCER_OAUTH_TOKEN=YOUR_SANDBOX_PAT \
+FREELANCER_PAT=YOUR_SANDBOX_PAT \
 FREELANCER_BASE_URL=https://www.freelancer-sandbox.com \
 ./scripts/run_live_client_ops_smoke.sh
 ```
@@ -82,7 +99,7 @@ FREELANCER_BASE_URL=https://www.freelancer-sandbox.com \
 ```bash
 codex mcp add freelancer-mcp \
   --env FREELANCER_BASE_URL=https://www.freelancer-sandbox.com \
-  --env FREELANCER_OAUTH_TOKEN=YOUR_SANDBOX_PAT \
+  --env FREELANCER_PAT=YOUR_SANDBOX_PAT \
   -- ./freelancer-mcp
 ```
 
@@ -91,3 +108,4 @@ codex mcp add freelancer-mcp \
 - Contract source: `internal/contract/contract.json`
 - Contributor/agent guide: `AGENTS.md`
 - Dependency and API research: `doc/dependency-research.md`
+- Homebrew tap release notes: `doc/homebrew-good-mcps-release.md`

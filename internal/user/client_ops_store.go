@@ -26,16 +26,10 @@ func withClientOpsStore(write bool, fn func(store map[string]any) error) error {
 	clientOpsStoreMu.Lock()
 	defer clientOpsStoreMu.Unlock()
 
-	store := loadClientOpsStore()
-	if err := fn(store); err != nil {
-		return err
-	}
-	if write {
-		if err := saveClientOpsStore(store); err != nil {
-			return err
-		}
-	}
-	return nil
+	return withJSONStore(clientOpsPath(), map[string]any{
+		"projects": map[string]any{},
+		"threads":  map[string]any{},
+	}, write, fn)
 }
 
 func rememberClientProject(userID string, projectID int, title string, projectType string) error {

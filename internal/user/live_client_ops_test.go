@@ -11,7 +11,7 @@ import (
 
 func TestSandboxClientLifecycleSmoke(t *testing.T) {
 	if strings.TrimSpace(getConfiguredToken()) == "" {
-		t.Skip("set FREELANCER_OAUTH_TOKEN (or FLN_OAUTH_TOKEN) to run live client smoke test")
+		t.Skip("set FREELANCER_PAT (or FLN_PAT) to run live client smoke test")
 	}
 	if strings.TrimSpace(os.Getenv("FREELANCER_BASE_URL")) == "" {
 		t.Setenv("FREELANCER_BASE_URL", "https://www.freelancer-sandbox.com")
