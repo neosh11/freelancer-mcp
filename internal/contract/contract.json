@@ -1,0 +1,103 @@
+{
+  "capabilities_schema_version": "1.0.0",
+  "server": "freelancer-mcp",
+  "version": "0.1.0",
+  "design_decisions": {
+    "auth_mode": "personal_access_token",
+    "token_header": "Freelancer-OAuth-V1",
+    "llm_runtime_inside_mcp": false,
+    "background_search_runs_local_persistence": true,
+    "local_data_persistence": true,
+    "default_base_url": "https://www.freelancer.com"
+  },
+  "paths": {
+    "user_preferences_default": "data/config/user_preferences.json",
+    "search_runs_store_default": "data/config/search_runs.json",
+    "saved_projects_default": "data/config/saved_projects.json",
+    "ignored_projects_default": "data/config/ignored_projects.json"
+  },
+  "defaults": {
+    "search_run_ttl_seconds": 21600,
+    "search_max_limit": 100,
+    "search_default_limit": 20,
+    "rate_limit_initial_backoff_seconds": 2,
+    "rate_limit_max_backoff_seconds": 20,
+    "rate_limit_max_retries": 3
+  },
+  "tools": [
+    {
+      "name": "get_mcp_capabilities",
+      "description": "Return MCP capabilities, tools, and contracts for agent self-discovery.",
+      "required_inputs": []
+    },
+    {
+      "name": "set_user_preferences",
+      "description": "Save default Freelancer search preferences for a user.",
+      "required_inputs": ["user_id"],
+      "optional_inputs": [
+        "default_query",
+        "project_types",
+        "jobs",
+        "countries",
+        "languages",
+        "sort_field",
+        "limit",
+        "compact",
+        "full_description",
+        "job_details",
+        "user_details",
+        "location_details"
+      ]
+    },
+    {
+      "name": "get_user_preferences",
+      "description": "Fetch saved Freelancer search preferences for a user.",
+      "required_inputs": ["user_id"]
+    },
+    {
+      "name": "get_user_readiness",
+      "description": "Validate PAT auth and return account readiness information.",
+      "required_inputs": ["user_id"]
+    },
+    {
+      "name": "start_project_search",
+      "description": "Start a background Freelancer project search run.",
+      "required_inputs": ["user_id", "query"],
+      "optional_inputs": [
+        "project_types",
+        "jobs",
+        "countries",
+        "languages",
+        "sort_field",
+        "or_search_query",
+        "limit",
+        "offset",
+        "compact",
+        "full_description",
+        "job_details",
+        "user_details",
+        "location_details",
+        "min_price",
+        "max_price",
+        "min_hourly_rate",
+        "max_hourly_rate"
+      ]
+    },
+    {
+      "name": "get_project_search_status",
+      "description": "Poll incremental status and events for a project search run.",
+      "required_inputs": ["user_id", "run_id"],
+      "optional_inputs": ["cursor"]
+    },
+    {
+      "name": "get_project_search_results",
+      "description": "Fetch the latest result payload for a project search run.",
+      "required_inputs": ["user_id", "run_id"]
+    },
+    {
+      "name": "cancel_project_search",
+      "description": "Request cancellation of an in-progress project search run.",
+      "required_inputs": ["user_id", "run_id"]
+    }
+  ]
+}
