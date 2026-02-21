@@ -12,6 +12,7 @@ import (
 const (
 	defaultUserPrefsPath  = "data/config/user_preferences.json"
 	defaultSearchRunsPath = "data/config/search_runs.json"
+	defaultClientOpsPath  = "data/config/client_ops.json"
 )
 
 func envOrDefault(key, fallback string) string {

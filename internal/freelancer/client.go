@@ -73,20 +73,99 @@ func NewClient(baseURL, token string) *Client {
 }
 
 func (c *Client) GetSelf(ctx context.Context) (map[string]any, ResponseMeta, error) {
-	return c.getJSON(ctx, "/api/users/0.1/self/", nil)
+	return c.doJSON(ctx, http.MethodGet, "/api/users/0.1/self/", nil, nil, nil)
 }
 
 func (c *Client) SearchActiveProjects(ctx context.Context, params url.Values) (map[string]any, ResponseMeta, error) {
-	return c.getJSON(ctx, "/api/projects/0.1/projects/active/", params)
+	return c.doJSON(ctx, http.MethodGet, "/api/projects/0.1/projects/active/", params, nil, nil)
 }
 
-func (c *Client) getJSON(ctx context.Context, path string, params url.Values) (map[string]any, ResponseMeta, error) {
+func (c *Client) CreateProject(ctx context.Context, body map[string]any, compact bool) (map[string]any, ResponseMeta, error) {
+	query := url.Values{}
+	if compact {
+		query.Set("compact", "true")
+	}
+	return c.doJSON(ctx, http.MethodPost, "/api/projects/0.1/projects/", query, body, nil)
+}
+
+func (c *Client) ListProjectBids(ctx context.Context, projectID int, query url.Values) (map[string]any, ResponseMeta, error) {
+	path := fmt.Sprintf("/api/projects/0.1/projects/%d/bids/", projectID)
+	return c.doJSON(ctx, http.MethodGet, path, query, nil, nil)
+}
+
+func (c *Client) ListProjectMilestones(ctx context.Context, projectID int, query url.Values) (map[string]any, ResponseMeta, error) {
+	path := fmt.Sprintf("/api/projects/0.1/projects/%d/milestones/", projectID)
+	return c.doJSON(ctx, http.MethodGet, path, query, nil, nil)
+}
+
+func (c *Client) BidAction(ctx context.Context, bidID int, action string, formValues url.Values) (map[string]any, ResponseMeta, error) {
+	form := url.Values{}
+	form.Set("action", strings.TrimSpace(action))
+	for key, values := range formValues {
+		for _, value := range values {
+			form.Add(key, value)
+		}
+	}
+	path := fmt.Sprintf("/api/projects/0.1/bids/%d/", bidID)
+	return c.doJSON(ctx, http.MethodPut, path, nil, nil, form)
+}
+
+func (c *Client) CreateMilestone(ctx context.Context, body map[string]any) (map[string]any, ResponseMeta, error) {
+	return c.doJSON(ctx, http.MethodPost, "/api/projects/0.1/milestones/", nil, body, nil)
+}
+
+func (c *Client) MilestoneAction(ctx context.Context, milestoneID int, body map[string]any) (map[string]any, ResponseMeta, error) {
+	path := fmt.Sprintf("/api/projects/0.1/milestones/%d/", milestoneID)
+	return c.doJSON(ctx, http.MethodPut, path, nil, body, nil)
+}
+
+func (c *Client) CreateMessageThread(ctx context.Context, form url.Values) (map[string]any, ResponseMeta, error) {
+	return c.doJSON(ctx, http.MethodPost, "/api/messages/0.1/threads/", nil, nil, form)
+}
+
+func (c *Client) SendThreadMessage(ctx context.Context, threadID int, message string) (map[string]any, ResponseMeta, error) {
+	path := fmt.Sprintf("/api/messages/0.1/threads/%d/messages/", threadID)
+	form := url.Values{}
+	form.Set("message", strings.TrimSpace(message))
+	return c.doJSON(ctx, http.MethodPost, path, nil, nil, form)
+}
+
+func (c *Client) GetMessagesByThread(ctx context.Context, threadID int, params url.Values) (map[string]any, ResponseMeta, error) {
+	query := url.Values{}
+	query.Add("threads[]", strconv.Itoa(threadID))
+	for key, values := range params {
+		for _, value := range values {
+			query.Add(key, value)
+		}
+	}
+	return c.doJSON(ctx, http.MethodGet, "/api/messages/0.1/messages/", query, nil, nil)
+}
+
+func (c *Client) CreateReview(ctx context.Context, body map[string]any) (map[string]any, ResponseMeta, error) {
+	return c.doJSON(ctx, http.MethodPost, "/api/projects/0.1/reviews/", nil, body, nil)
+}
+
+func (c *Client) doJSON(
+	ctx context.Context,
+	method string,
+	path string,
+	query url.Values,
+	jsonBody any,
+	formBody url.Values,
+) (map[string]any, ResponseMeta, error) {
 	meta := ResponseMeta{}
 	if c.Token == "" {
 		return nil, meta, fmt.Errorf("missing freelancer token")
 	}
+	if jsonBody != nil && len(formBody) > 0 {
+		return nil, meta, fmt.Errorf("request cannot send both json and form body")
+	}
 	if c.HTTP == nil {
-		c.HTTP = resty.New().SetBaseURL(c.BaseURL).SetTimeout(40 * time.Second)
+		base := strings.TrimSpace(c.BaseURL)
+		if base == "" {
+			base = "https://www.freelancer.com"
+		}
+		c.HTTP = resty.New().SetBaseURL(strings.TrimRight(base, "/")).SetTimeout(40 * time.Second)
 	}
 
 	maxRetries := c.MaxRetries
@@ -129,11 +208,23 @@ func (c *Client) getJSON(ctx context.Context, path string, params url.Values) (m
 		SetContext(ctx).
 		SetHeader("Freelancer-OAuth-V1", c.Token).
 		SetHeader("Accept", "application/json")
-	if params != nil {
-		req.SetQueryParamsFromValues(params)
+	if query != nil {
+		req.SetQueryParamsFromValues(query)
+	}
+	if jsonBody != nil {
+		req.SetHeader("Content-Type", "application/json")
+		req.SetBody(jsonBody)
+	}
+	if len(formBody) > 0 {
+		req.SetHeader("Content-Type", "application/x-www-form-urlencoded")
+		req.SetFormDataFromValues(formBody)
 	}
 
-	resp, err := req.Get(path)
+	httpMethod := strings.ToUpper(strings.TrimSpace(method))
+	if httpMethod == "" {
+		httpMethod = http.MethodGet
+	}
+	resp, err := req.Execute(httpMethod, path)
 	if err != nil {
 		return nil, meta, err
 	}

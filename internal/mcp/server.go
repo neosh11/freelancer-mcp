@@ -25,14 +25,25 @@ var (
 var Version = "0.1.0"
 
 var implementedToolHandlers = map[string]toolHandler{
-	"get_mcp_capabilities":       getMCPCapabilities,
-	"set_user_preferences":       user.SetUserPreferences,
-	"get_user_preferences":       user.GetUserPreferences,
-	"get_user_readiness":         user.GetUserReadiness,
-	"start_project_search":       user.StartProjectSearch,
-	"get_project_search_status":  user.GetProjectSearchStatus,
-	"get_project_search_results": user.GetProjectSearchResults,
-	"cancel_project_search":      user.CancelProjectSearch,
+	"get_mcp_capabilities":           getMCPCapabilities,
+	"set_user_preferences":           user.SetUserPreferences,
+	"get_user_preferences":           user.GetUserPreferences,
+	"get_user_readiness":             user.GetUserReadiness,
+	"start_project_search":           user.StartProjectSearch,
+	"get_project_search_status":      user.GetProjectSearchStatus,
+	"get_project_search_results":     user.GetProjectSearchResults,
+	"cancel_project_search":          user.CancelProjectSearch,
+	"client_create_project":          user.ClientCreateProject,
+	"client_list_project_bids":       user.ClientListProjectBids,
+	"client_shortlist_bid":           user.ClientShortlistBid,
+	"client_award_bid":               user.ClientAwardBid,
+	"client_create_message_thread":   user.ClientCreateMessageThread,
+	"client_send_thread_message":     user.ClientSendThreadMessage,
+	"client_get_thread_messages":     user.ClientGetThreadMessages,
+	"client_list_project_milestones": user.ClientListProjectMilestones,
+	"client_create_milestone":        user.ClientCreateMilestone,
+	"client_release_milestone":       user.ClientReleaseMilestone,
+	"client_post_freelancer_review":  user.ClientPostFreelancerReview,
 }
 
 func Run(in io.Reader, out io.Writer) error {

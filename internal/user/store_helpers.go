@@ -17,6 +17,10 @@ func searchRunsPath() string {
 	return envOrDefault("FREELANCER_SEARCH_RUNS_PATH", defaultSearchRunsPath)
 }
 
+func clientOpsPath() string {
+	return envOrDefault("FREELANCER_CLIENT_OPS_PATH", defaultClientOpsPath)
+}
+
 func loadJSONMap(path string, fallback map[string]any) map[string]any {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -235,19 +239,37 @@ func getIntSlice(args map[string]any, key string) ([]int, error) {
 	if !ok || value == nil {
 		return nil, nil
 	}
-	arr, ok := value.([]any)
-	if !ok {
+	switch typed := value.(type) {
+	case []int:
+		out := make([]int, 0, len(typed))
+		for _, item := range typed {
+			out = append(out, item)
+		}
+		return out, nil
+	case []any:
+		out := make([]int, 0, len(typed))
+		for _, item := range typed {
+			parsed, ok := intFromAny(item)
+			if !ok {
+				return nil, fmt.Errorf("%s must be an array of integers", key)
+			}
+			out = append(out, parsed)
+		}
+		return out, nil
+	default:
 		return nil, fmt.Errorf("%s must be an array of integers", key)
 	}
-	out := make([]int, 0, len(arr))
-	for _, item := range arr {
-		parsed, ok := intFromAny(item)
-		if !ok {
-			return nil, fmt.Errorf("%s must be an array of integers", key)
-		}
-		out = append(out, parsed)
+}
+
+func optionalBoolValue(args map[string]any, key string, fallback bool) (bool, error) {
+	parsed, has, err := getOptionalBool(args, key)
+	if err != nil {
+		return false, err
 	}
-	return out, nil
+	if !has {
+		return fallback, nil
+	}
+	return parsed, nil
 }
 
 func ensureUsersMap(data map[string]any) map[string]any {
