@@ -112,4 +112,4 @@ codex mcp add freelancer-mcp \
 - Contract source: `internal/contract/contract.json`
 - Contributor/agent guide: `AGENTS.md`
 - Dependency and API research: `doc/dependency-research.md`
-- Homebrew tap release notes: `doc/homebrew-good-mcps-release.md`
+- Homebrew tap release notes: `doc/homebrew-taps-release.md`

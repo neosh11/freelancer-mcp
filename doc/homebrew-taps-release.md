@@ -1,11 +1,11 @@
-# Homebrew Release Notes (good-mcps Tap)
+# Homebrew Release Notes (taps Tap)
 
 Target tap repository:
-- `/Users/neoshsheikh/Documents/github/homebrew-good-mcps`
+- `/Users/neoshsheikh/Documents/github/homebrew-taps`
 
 ## Goal
 
-Distribute `freelancer-mcp` via Homebrew tap `good-mcps` with repeatable release mechanics.
+Distribute `freelancer-mcp` via Homebrew tap `taps` with repeatable release mechanics.
 
 ## Packaging contract
 
@@ -47,9 +47,9 @@ end
 
 1. Tag in `freelancer-mcp` repo (e.g. `v0.2.0`).
 2. Build + upload release assets.
-3. Update tap formula URL+sha in `homebrew-good-mcps`.
+3. Update tap formula URL+sha in `homebrew-taps`.
 4. Test install locally:
-   - `brew tap good-mcps /Users/neoshsheikh/Documents/github/homebrew-good-mcps`
+   - `brew tap taps /Users/neoshsheikh/Documents/github/homebrew-taps`
    - `brew install freelancer-mcp`
    - `freelancer-mcp --version`
 

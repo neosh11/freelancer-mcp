@@ -24,7 +24,7 @@ We also need:
 
 Adopt a **Shared Settings Shell** architecture:
 
-1. Build a separate local shell process/UI in the `good-mcps` repository (`mcp-settings-shell`) that owns the browser UI.
+1. Build a separate local shell process/UI in the `homebrew-taps` repository (`mcp-settings-shell`) that owns the browser UI.
 2. Shell header contains MCP selector (dropdown/tabs).
 3. Shell discovers and hooks into **running MCP servers** through service discovery.
 4. Each MCP contributes a machine-readable settings manifest (schema + metadata) through discovery/capabilities handshake.
@@ -54,7 +54,7 @@ Adopt a **Shared Settings Shell** architecture:
 
 ### Service discovery (target model)
 
-- Discovery source is externalized in `good-mcps` shell (not hardcoded per MCP).
+- Discovery source is externalized in `homebrew-taps` shell (not hardcoded per MCP).
 - Shell resolves active MCP endpoints and metadata:
   - `mcp_id`
   - connection endpoint/transport
@@ -111,9 +111,9 @@ Each MCP must enforce:
 
 1. Keep current `freelancer-mcp settings` UI as interim implementation.
 2. Introduce/standardize MCP settings manifest in `get_mcp_capabilities`.
-3. Implement discovery client in `good-mcps` shell for active MCPs.
+3. Implement discovery client in `homebrew-taps` shell for active MCPs.
 4. Render shell header from discovered running MCPs.
-5. Switch `freelancer-mcp settings` command to delegate/open `good-mcps` shell when available.
+5. Switch `freelancer-mcp settings` command to delegate/open `homebrew-taps` shell when available.
 6. Remove duplicated per-MCP UI rendering once shell is stable.
 
 ## Open questions

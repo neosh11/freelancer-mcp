@@ -43,6 +43,10 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - React/ReactDOM (embedded static frontend assets for local settings UI)
 - Dependency/API research notes: `doc/dependency-research.md`
 
+## GitHub interaction policy
+- Prefer using a GitHub MCP server for GitHub interactions (releases, tags, assets, metadata) when available.
+- Treat GitHub MCP outputs as the primary source of truth for release automation decisions.
+
 ## Contract discipline
 - Any new/removed MCP tool must be updated in `internal/contract/contract.json`.
 - Keep `internal/mcp/contract_parity_test.go` passing (all contract tools must have handlers).
@@ -102,4 +106,4 @@ curl -fsS -X PUT http://127.0.0.1:<port>/api/settings \
 - Commit in checkpoints with clear scope (runtime, tests, docs).
 - Do not include secrets/tokens in tracked files or commit messages.
 - Stage only relevant files for each checkpoint.
-- Homebrew tap handoff notes live in `doc/homebrew-good-mcps-release.md`.
+- Homebrew tap handoff notes live in `doc/homebrew-taps-release.md`.
