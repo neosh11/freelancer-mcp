@@ -1,0 +1,61 @@
+# Dependency and API Research
+
+Last updated: 2026-02-21
+
+## Freelancer API research (official docs)
+
+Primary references:
+- [Making a request](https://developers.freelancer.com/docs/api-overview/making-a-request)
+- [Personal access tokens](https://developers.freelancer.com/docs/authentication/personal-access-tokens)
+- [Errors and responses](https://developers.freelancer.com/docs/api-overview/errors-and-responses)
+- [Rate limiting](https://developers.freelancer.com/docs/api-overview/rate-limiting)
+- [Sandbox environment](https://developers.freelancer.com/docs/api-overview/sandbox-environment)
+
+Key implementation outcomes:
+- PATs are supported and sent via `Freelancer-OAuth-V1`.
+- Sandbox base URL is `https://www.freelancer-sandbox.com`.
+- Readiness check can use `/api/users/0.1/self/`.
+- Project search can use `/api/projects/0.1/projects/active/`.
+- We surface request metadata and rate-limit headers for debugging and agent guidance.
+
+## Runtime dependency selection
+
+### 1) `github.com/modelcontextprotocol/go-sdk`
+- Reason selected: official MCP Go SDK, keeps protocol compatibility with minimum custom plumbing.
+- Adoption snapshot (GitHub API, 2026-02-21):
+  - stars: 3,893
+  - forks: 360
+  - open issues: 58
+- Tradeoffs:
+  - Pros: official, active updates, less protocol maintenance risk.
+  - Cons: evolving API surface means occasional upgrade churn.
+
+### 2) `github.com/go-resty/resty/v2`
+- Reason selected: mature HTTP client with robust retry/backoff hooks and ergonomic request building.
+- Adoption snapshot (GitHub API, 2026-02-21):
+  - stars: 11,549
+  - forks: 777
+  - open issues: 6
+- Tradeoffs:
+  - Pros: battle-tested retries/timeouts/hooks, clean JSON request flow.
+  - Cons: extra abstraction layer versus raw `net/http`.
+
+## Considered but not selected
+
+### `spf13/viper` (configuration framework)
+- Adoption snapshot (GitHub API, 2026-02-21):
+  - stars: 30,107
+  - forks: 2,096
+  - open issues: 120
+- Decision: not used for now.
+- Rationale:
+  - Current config surface is small (a few env vars + local JSON paths).
+  - Pulling in broader config framework would add complexity without clear near-term value.
+  - Can be revisited if config shape expands substantially.
+
+## Validation approach
+
+- Unit/parity: `go test ./...`
+- Live sandbox manual test:
+  - `./scripts/run_live_sandbox_e2e.sh`
+  - requires `FREELANCER_OAUTH_TOKEN` and defaults to sandbox base URL.

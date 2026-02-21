@@ -1,0 +1,69 @@
+# AGENTS.md
+
+Code guide for contributors and coding agents working in `freelancer-mcp`.
+
+## Product invariants
+- Keep auth mode as Freelancer Personal Access Tokens (PAT), sent via `Freelancer-OAuth-V1` header.
+- Keep MCP runtime implemented in Go only.
+- Keep user state local/private in local JSON stores by default.
+- Keep default API base URL as `https://www.freelancer.com`.
+- Keep sandbox support first-class via `FREELANCER_BASE_URL=https://www.freelancer-sandbox.com`.
+
+## Architecture
+- Go MCP entrypoint: `cmd/freelancer-mcp/main.go`
+- MCP server wiring: `internal/mcp/server.go`
+- MCP contract source: `internal/contract/contract.json`
+- Freelancer API client: `internal/freelancer/client.go`
+- User/runtime logic: `internal/user/`
+  - Preferences: `internal/user/preferences.go`
+  - Async search execution: `internal/user/search_runner.go`
+  - Search run persistence: `internal/user/search_storage.go`
+  - Tool handlers: `internal/user/tool_*.go`
+  - Shared store helpers: `internal/user/store_helpers.go`
+
+## Dependency policy
+- Prefer well-adopted and actively maintained packages.
+- Current runtime dependencies:
+  - `github.com/modelcontextprotocol/go-sdk` (official MCP SDK)
+  - `github.com/go-resty/resty/v2` (HTTP client with retries/backoff)
+- Dependency/API research notes: `doc/dependency-research.md`
+
+## Contract discipline
+- Any new/removed MCP tool must be updated in `internal/contract/contract.json`.
+- Keep `internal/mcp/contract_parity_test.go` passing (all contract tools must have handlers).
+- Keep tool argument schemas in sync with contract fields in `internal/mcp/input_schema.go`.
+
+## Concurrency model
+- MCP SDK can serve concurrent requests.
+- Per-user request serialization is enforced in `internal/mcp/server.go` (`user_id` lock).
+- Tools without `user_id` use a shared lock.
+- Search run store writes are protected by `searchRunStoreMu`.
+- Background search execution is async; cancellation must remain terminal-safe.
+
+## File organization rules
+- Avoid very large source files; split by domain (`tool_*`, `search_*`, etc.).
+- Keep files under ~500 lines when practical.
+- Keep tool handlers thin and reusable logic in helpers.
+- Add tests for each new behavior branch where practical.
+
+## Development
+
+### Unit and parity tests
+```bash
+go test ./...
+```
+
+### Live sandbox E2E (manual)
+```bash
+FREELANCER_OAUTH_TOKEN=... ./scripts/run_live_sandbox_e2e.sh
+```
+
+### Run MCP server over stdio
+```bash
+go run ./cmd/freelancer-mcp
+```
+
+## Commit discipline
+- Commit in checkpoints with clear scope (runtime, tests, docs).
+- Do not include secrets/tokens in tracked files or commit messages.
+- Stage only relevant files for each checkpoint.
