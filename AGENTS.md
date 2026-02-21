@@ -8,6 +8,10 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - Keep user state local/private in local JSON stores by default.
 - Keep default API base URL as `https://www.freelancer.com`.
 - Keep sandbox support first-class via `FREELANCER_BASE_URL=https://www.freelancer-sandbox.com`.
+- Treat Freelancer data as API-first truth; local files are only for lightweight workflow metadata.
+- Keep marketplace roles explicit:
+  - `client` / employer flows (project create, bid shortlist/award, milestones, messaging, review)
+  - `freelancer` flows (search and bid-side operations)
 
 ## Architecture
 - Go MCP entrypoint: `cmd/freelancer-mcp/main.go`
@@ -18,6 +22,8 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
   - Preferences: `internal/user/preferences.go`
   - Async search execution: `internal/user/search_runner.go`
   - Search run persistence: `internal/user/search_storage.go`
+  - Client workflow metadata: `internal/user/client_ops_store.go`
+  - Client tool handlers: `internal/user/tool_client_*.go`
   - Tool handlers: `internal/user/tool_*.go`
   - Shared store helpers: `internal/user/store_helpers.go`
 
@@ -38,6 +44,7 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - Per-user request serialization is enforced in `internal/mcp/server.go` (`user_id` lock).
 - Tools without `user_id` use a shared lock.
 - Search run store writes are protected by `searchRunStoreMu`.
+- Client metadata writes are protected by `clientOpsStoreMu`.
 - Background search execution is async; cancellation must remain terminal-safe.
 
 ## File organization rules
@@ -56,6 +63,11 @@ go test ./...
 ### Live sandbox E2E (manual)
 ```bash
 FREELANCER_OAUTH_TOKEN=... ./scripts/run_live_sandbox_e2e.sh
+```
+
+### Live sandbox client lifecycle smoke (manual)
+```bash
+FREELANCER_OAUTH_TOKEN=... ./scripts/run_live_client_ops_smoke.sh
 ```
 
 ### Run MCP server over stdio

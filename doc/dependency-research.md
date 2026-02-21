@@ -10,12 +10,25 @@ Primary references:
 - [Errors and responses](https://developers.freelancer.com/docs/api-overview/errors-and-responses)
 - [Rate limiting](https://developers.freelancer.com/docs/api-overview/rate-limiting)
 - [Sandbox environment](https://developers.freelancer.com/docs/api-overview/sandbox-environment)
+- [Use Case: Creating a project](https://developers.freelancer.com/docs/use-cases/creating-a-project)
+- [Use Case: Managing a project](https://developers.freelancer.com/docs/use-cases/managing-a-project)
+- [Use Case: Working on a project](https://developers.freelancer.com/docs/use-cases/working-on-a-project)
+- [Use Case: Messaging](https://developers.freelancer.com/docs/use-cases/messaging)
 
 Key implementation outcomes:
+- Marketplace roles are explicit in the runtime:
+  - client/employer
+  - freelancer
 - PATs are supported and sent via `Freelancer-OAuth-V1`.
 - Sandbox base URL is `https://www.freelancer-sandbox.com`.
 - Readiness check can use `/api/users/0.1/self/`.
 - Project search can use `/api/projects/0.1/projects/active/`.
+- Client lifecycle endpoints are supported:
+  - create project: `POST /api/projects/0.1/projects/`
+  - shortlist/award: `PUT /api/projects/0.1/bids/{bid_id}/` with form `action`
+  - milestones: `POST /api/projects/0.1/milestones/`, `PUT /api/projects/0.1/milestones/{milestone_id}/`
+  - messaging: `POST /api/messages/0.1/threads/`, `POST /api/messages/0.1/threads/{thread_id}/messages/`, `GET /api/messages/0.1/messages/`
+  - review: `POST /api/projects/0.1/reviews/`
 - We surface request metadata and rate-limit headers for debugging and agent guidance.
 
 ## Runtime dependency selection
