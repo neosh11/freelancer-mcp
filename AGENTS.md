@@ -106,6 +106,14 @@ curl -fsS -X PUT http://127.0.0.1:<port>/api/settings \
   -d '{"base_url":"https://www.freelancer.com","blocked_tools":[]}'
 ```
 
+### Release automation
+- Workflow: `.github/workflows/release.yml`
+- Build script: `scripts/build_release_binaries.sh`
+- Tap update script: `scripts/release/update_homebrew_tap_formula.sh`
+- Tag helper script: `scripts/release_tag.sh`
+- Required Actions secret: `HOMEBREW_TAPS_PUSH_TOKEN` (push access to `neosh11/homebrew-taps`)
+- Cost rule: release CI uses Linux runners only and cross-compiles target binaries.
+
 ## Commit discipline
 - Commit in checkpoints with clear scope (runtime, tests, docs).
 - Do not include secrets/tokens in tracked files or commit messages.

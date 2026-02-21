@@ -7,6 +7,17 @@ Target tap repository:
 
 Distribute `freelancer-mcp` via Homebrew tap `taps` with repeatable release mechanics.
 
+## CI automation
+
+`freelancer-mcp` release workflow (`.github/workflows/release.yml`) automates:
+1. multi-platform archive build (`scripts/build_release_binaries.sh`)
+2. checksum generation (`*.sha256`)
+3. GitHub release asset publishing for tags `v*`
+4. tap formula update in `homebrew-taps` using `scripts/release/update_homebrew_tap_formula.sh`
+
+Required repository secret in `freelancer-mcp`:
+- `HOMEBREW_TAPS_PUSH_TOKEN` (write access to `neosh11/homebrew-taps`)
+
 ## Packaging contract
 
 1. Build release artifacts from `freelancer-mcp` repository tags.
@@ -20,7 +31,7 @@ Distribute `freelancer-mcp` via Homebrew tap `taps` with repeatable release mech
 
 ## Formula naming
 
-- Formula file: `Formula/freelancer-mcp.rb`
+- Formula file: `Formula/mcp/freelancer-mcp.rb`
 - Install binary name: `freelancer-mcp`
 
 ## Suggested formula skeleton
@@ -47,7 +58,7 @@ end
 
 1. Tag in `freelancer-mcp` repo (e.g. `v0.2.0`).
 2. Build + upload release assets.
-3. Update tap formula URL+sha in `homebrew-taps`.
+3. (Automated) workflow updates tap formula URL+sha in `homebrew-taps`.
 4. Test install locally:
    - `brew tap taps /Users/neoshsheikh/Documents/github/homebrew-taps`
    - `brew install freelancer-mcp`

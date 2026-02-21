@@ -90,6 +90,36 @@ Key implementation outcomes:
   - Pros: stable API, broad ecosystem usage, avoids custom ID formats.
   - Cons: extra dependency versus ad-hoc random ID generation.
 
+## CI tooling research
+
+### `softprops/action-gh-release`
+- Reason selected: widely adopted GitHub Action for attaching matrix build artifacts to tag-based releases.
+- Adoption snapshot (GitHub API, 2026-02-21):
+  - stars: 5,428
+  - forks: 592
+  - open issues: 199
+- Tradeoffs:
+  - Pros: simple release upload flow, stable usage pattern in many repositories.
+  - Cons: third-party action dependency versus pure `gh` CLI scripting.
+
+### Core GitHub actions
+- `actions/checkout` snapshot:
+  - stars: 7,548
+  - forks: 2,394
+  - open issues: 641
+- `actions/setup-go` snapshot:
+  - stars: 1,650
+  - forks: 638
+  - open issues: 59
+- `actions/upload-artifact` snapshot:
+  - stars: 3,936
+  - forks: 1,002
+  - open issues: 246
+- `actions/download-artifact` snapshot:
+  - stars: 1,775
+  - forks: 674
+  - open issues: 154
+
 ## Considered but not selected
 
 ### `spf13/viper` (configuration framework)

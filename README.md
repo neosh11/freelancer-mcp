@@ -87,6 +87,25 @@ go build -o freelancer-mcp ./cmd/freelancer-mcp
 ./freelancer-mcp --version
 ```
 
+## Release Automation
+
+Tag-based release automation is defined in:
+- `.github/workflows/release.yml`
+
+The workflow:
+1. runs `staticcheck ./...` + `go test ./...`
+2. builds multi-platform release archives via `scripts/build_release_binaries.sh`
+3. publishes release assets to GitHub for tag `v*`
+4. updates `homebrew-taps` formula `Formula/mcp/freelancer-mcp.rb` using
+   `scripts/release/update_homebrew_tap_formula.sh`
+5. uses Linux runners (`ubuntu-latest`) only, cross-compiling all target binaries
+
+Required GitHub Actions secret:
+- `HOMEBREW_TAPS_PUSH_TOKEN` (repo write access to `neosh11/homebrew-taps`)
+
+Optional local tag helper:
+- `./scripts/release_tag.sh <version>`
+
 ## Test
 
 Unit/parity:
