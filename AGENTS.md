@@ -19,6 +19,8 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - MCP server wiring: `internal/mcp/server.go`
 - MCP contract source: `internal/contract/contract.json`
 - Shared config/settings paths + policy: `internal/config/`
+- Shared shell/discovery paths: `internal/config/shell_paths.go`
+- Shared shell discovery + extension manifest runtime: `internal/discovery/`
 - Settings browser UI runtime: `internal/settingsui/server.go`
 - Settings UI HTTP/API handlers: `internal/settingsui/handlers.go`
 - Settings UI embedded frontend assets: `internal/settingsui/web/`
@@ -38,8 +40,9 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - Current runtime dependencies:
   - `github.com/modelcontextprotocol/go-sdk` (official MCP SDK)
   - `github.com/go-resty/resty/v2` (HTTP client with retries/backoff)
-- `github.com/gofrs/flock` (cross-platform file locking)
-- `github.com/pkg/browser` (cross-platform browser launch for settings UI)
+  - `github.com/gofrs/flock` (cross-platform file locking)
+  - `github.com/google/uuid` (instance IDs for discovery descriptors)
+  - `github.com/pkg/browser` (cross-platform browser launch for settings UI)
 - React/ReactDOM (embedded static frontend assets for local settings UI)
 - Dependency/API research notes: `doc/dependency-research.md`
 
@@ -60,6 +63,7 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - Client metadata writes are protected by `clientOpsStoreMu`.
 - Cross-process file safety uses lock files via `gofrs/flock`.
 - Background search execution is async; cancellation must remain terminal-safe.
+- Discovery registration is best-effort and must not block MCP server startup.
 
 ## File organization rules
 - Avoid very large source files; split by domain (`tool_*`, `search_*`, etc.).

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"sync"
 
@@ -13,6 +14,7 @@ import (
 
 	"github.com/neosh11/freelancer-mcp/internal/config"
 	"github.com/neosh11/freelancer-mcp/internal/contract"
+	"github.com/neosh11/freelancer-mcp/internal/discovery"
 	"github.com/neosh11/freelancer-mcp/internal/user"
 )
 
@@ -48,6 +50,19 @@ var implementedToolHandlers = map[string]toolHandler{
 }
 
 func Run(in io.Reader, out io.Writer) error {
+	registrar, regErr := discovery.Start(discovery.Options{
+		ServerVersion: Version,
+		Transport:     "stdio",
+	})
+	if regErr != nil {
+		fmt.Fprintf(os.Stderr, "warning: discovery registration disabled: %v\n", regErr)
+	}
+	if registrar != nil {
+		defer func() {
+			_ = registrar.Stop()
+		}()
+	}
+
 	server, err := newServer()
 	if err != nil {
 		return err
@@ -153,6 +168,15 @@ func getMCPCapabilities(_ map[string]any) (map[string]any, error) {
 	}
 	payload["version"] = Version
 	payload["runtime_config"] = config.DescribeRuntimeConfig()
+	payload["shell_integration"] = discovery.DescribeIntegrationContract()
+
+	settingsManifest, err := discovery.BuildSettingsManifest()
+	if err != nil {
+		payload["settings_manifest_error"] = err.Error()
+	} else {
+		payload["settings_manifest_version"] = settingsManifest.ManifestVersion
+		payload["settings_manifest"] = settingsManifest
+	}
 	return payload, nil
 }
 

@@ -38,15 +38,7 @@ func ConfigDir() string {
 		return fromEnv
 	}
 
-	userConfigDir, err := os.UserConfigDir()
-	if err == nil && strings.TrimSpace(userConfigDir) != "" {
-		return filepath.Join(userConfigDir, appFolderName)
-	}
-	cwd, cwdErr := os.Getwd()
-	if cwdErr == nil && strings.TrimSpace(cwd) != "" {
-		return filepath.Join(cwd, "."+appFolderName)
-	}
-	return filepath.Join(".", "."+appFolderName)
+	return filepath.Join(userConfigRoot(), appFolderName)
 }
 
 func EnsureConfigDir() error {
@@ -75,4 +67,16 @@ func UIStatePath() string {
 
 func LockPathFor(path string) string {
 	return path + ".lock"
+}
+
+func userConfigRoot() string {
+	userConfigDir, err := os.UserConfigDir()
+	if err == nil && strings.TrimSpace(userConfigDir) != "" {
+		return userConfigDir
+	}
+	cwd, cwdErr := os.Getwd()
+	if cwdErr == nil && strings.TrimSpace(cwd) != "" {
+		return filepath.Join(cwd, ".config")
+	}
+	return "."
 }

@@ -61,6 +61,19 @@ UI endpoints:
 - `GET /api/settings`
 - `PUT /api/settings`
 
+## Shared shell discovery (homebrew-taps)
+
+When `freelancer-mcp` starts, it registers a local discovery descriptor and extension manifest
+for shared shell integration.
+
+Default shared shell paths:
+- Root: `$USER_CONFIG_DIR/homebrew-taps`
+- Instance descriptors: `$USER_CONFIG_DIR/homebrew-taps/discovery/instances/freelancer-mcp__*.json`
+- Extension manifest: `$USER_CONFIG_DIR/homebrew-taps/discovery/manifests/freelancer-mcp.json`
+
+To disable discovery registration:
+- `FREELANCER_DISCOVERY_DISABLED=true`
+
 ## Client award recommendation
 
 When using `client_award_bid`, the server recommends waiting roughly 6 hours from project creation before awarding.  

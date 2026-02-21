@@ -1,5 +1,5 @@
 {
-  "capabilities_schema_version": "1.1.0",
+  "capabilities_schema_version": "1.2.0",
   "server": "freelancer-mcp",
   "version": "0.1.0",
   "design_decisions": {
@@ -12,6 +12,8 @@
     "shared_settings_across_instances": true,
     "blocked_tools_policy_enforced_server_side": true,
     "settings_ui_singleton_per_user": true,
+    "shared_shell_discovery_registration": "file_descriptor_heartbeat",
+    "shared_shell_extension_manifest_exported": true,
     "marketplace_roles": ["client", "freelancer"],
     "api_first_data_source": true
   },
@@ -20,7 +22,10 @@
     "user_preferences_default": "$USER_CONFIG_DIR/freelancer-mcp/user_preferences.json",
     "search_runs_store_default": "$USER_CONFIG_DIR/freelancer-mcp/search_runs.json",
     "client_ops_store_default": "$USER_CONFIG_DIR/freelancer-mcp/client_ops.json",
-    "server_settings_default": "$USER_CONFIG_DIR/freelancer-mcp/server_settings.json"
+    "server_settings_default": "$USER_CONFIG_DIR/freelancer-mcp/server_settings.json",
+    "shared_shell_root_default": "$USER_CONFIG_DIR/homebrew-taps",
+    "shared_shell_instances_default": "$USER_CONFIG_DIR/homebrew-taps/discovery/instances",
+    "shared_shell_manifest_default": "$USER_CONFIG_DIR/homebrew-taps/discovery/manifests/freelancer-mcp.json"
   },
   "defaults": {
     "search_run_ttl_seconds": 21600,
@@ -29,7 +34,8 @@
     "rate_limit_initial_backoff_seconds": 2,
     "rate_limit_max_backoff_seconds": 20,
     "rate_limit_max_retries": 3,
-    "bid_award_recommend_wait_hours": 6
+    "bid_award_recommend_wait_hours": 6,
+    "shared_shell_discovery_heartbeat_seconds": 10
   },
   "tools": [
     {

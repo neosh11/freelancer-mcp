@@ -80,6 +80,16 @@ Key implementation outcomes:
   - Pros: component reuse, better UX for partial updates, large community and tooling ecosystem.
   - Cons: larger static payload compared to server-rendered HTML.
 
+### 6) `github.com/google/uuid`
+- Reason selected: widely adopted UUID generation for discovery instance descriptors and manifest linkage IDs.
+- Adoption snapshot (GitHub API, 2026-02-21):
+  - stars: 5,990
+  - forks: 414
+  - open issues: 55
+- Tradeoffs:
+  - Pros: stable API, broad ecosystem usage, avoids custom ID formats.
+  - Cons: extra dependency versus ad-hoc random ID generation.
+
 ## Considered but not selected
 
 ### `spf13/viper` (configuration framework)
