@@ -20,6 +20,9 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - MCP contract source: `internal/contract/contract.json`
 - Shared config/settings paths + policy: `internal/config/`
 - Settings browser UI runtime: `internal/settingsui/server.go`
+- Settings UI HTTP/API handlers: `internal/settingsui/handlers.go`
+- Settings UI embedded frontend assets: `internal/settingsui/web/`
+- Vendored UI dependency notes: `internal/settingsui/web/VENDOR.md`
 - Freelancer API client: `internal/freelancer/client.go`
 - User/runtime logic: `internal/user/`
   - Preferences: `internal/user/preferences.go`
@@ -35,8 +38,9 @@ Code guide for contributors and coding agents working in `freelancer-mcp`.
 - Current runtime dependencies:
   - `github.com/modelcontextprotocol/go-sdk` (official MCP SDK)
   - `github.com/go-resty/resty/v2` (HTTP client with retries/backoff)
-  - `github.com/gofrs/flock` (cross-platform file locking)
-  - `github.com/pkg/browser` (cross-platform browser launch for settings UI)
+- `github.com/gofrs/flock` (cross-platform file locking)
+- `github.com/pkg/browser` (cross-platform browser launch for settings UI)
+- React/ReactDOM (embedded static frontend assets for local settings UI)
 - Dependency/API research notes: `doc/dependency-research.md`
 
 ## Contract discipline
@@ -84,6 +88,14 @@ go run ./cmd/freelancer-mcp
 ### Run shared settings UI (singleton)
 ```bash
 go run ./cmd/freelancer-mcp settings
+```
+
+### Settings UI API smoke (manual)
+```bash
+curl -fsS http://127.0.0.1:<port>/api/settings
+curl -fsS -X PUT http://127.0.0.1:<port>/api/settings \
+  -H 'Content-Type: application/json' \
+  -d '{"base_url":"https://www.freelancer.com","blocked_tools":[]}'
 ```
 
 ## Commit discipline

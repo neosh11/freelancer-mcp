@@ -1,0 +1,246 @@
+:root {
+  --bg: #f6f7f9;
+  --card-bg: #ffffff;
+  --text: #132031;
+  --muted: #5f6b7a;
+  --border: #d7dee6;
+  --primary: #13395f;
+  --primary-strong: #0b2a49;
+  --ok-bg: #eaf7ef;
+  --ok-border: #8cc6a1;
+  --ok-text: #214f34;
+  --warn-bg: #fff7e6;
+  --warn-border: #f5c26b;
+  --warn-text: #6d4a10;
+  --err-bg: #fff0f0;
+  --err-border: #f2a5a5;
+  --err-text: #7f1f1f;
+  --shadow: 0 18px 45px rgba(14, 28, 44, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(19, 57, 95, 0.1), transparent 42%),
+    radial-gradient(circle at 100% 0%, rgba(105, 168, 224, 0.18), transparent 38%),
+    var(--bg);
+  color: var(--text);
+}
+
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 18px 118px;
+}
+
+.header {
+  margin-bottom: 18px;
+}
+
+.title {
+  margin: 0;
+  letter-spacing: 0.2px;
+  font-size: 32px;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 7px 18px rgba(14, 28, 44, 0.06);
+}
+
+.metaGrid {
+  display: grid;
+  gap: 8px;
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.metaLabel {
+  font-weight: 600;
+  color: #3b4a5d;
+}
+
+.metaValue {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  color: #243447;
+  overflow-wrap: anywhere;
+}
+
+.fieldLabel {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.help {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.input {
+  width: 100%;
+  border: 1px solid #b8c5d5;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 15px;
+  color: var(--text);
+  background: #fcfdff;
+}
+
+.input:disabled {
+  background: #f1f4f8;
+  color: #6d7988;
+}
+
+.toolsGrid {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px 12px;
+}
+
+.toolItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #253344;
+  font-size: 14px;
+}
+
+.toolItem input {
+  transform: translateY(1px);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+}
+
+.badgeOk {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok-text);
+}
+
+.badgeWarn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.notice {
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.noticeSuccess {
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  color: var(--ok-text);
+}
+
+.noticeError {
+  background: var(--err-bg);
+  border: 1px solid var(--err-border);
+  color: var(--err-text);
+}
+
+.saveBar {
+  position: fixed;
+  right: 22px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  z-index: 99;
+}
+
+.btn {
+  border: 1px solid #8fa2b8;
+  border-radius: 9px;
+  background: #fff;
+  color: #1b2a3a;
+  padding: 9px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btnPrimary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.btnPrimary:hover {
+  background: var(--primary-strong);
+  border-color: var(--primary-strong);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.loadingWrap {
+  min-height: 50vh;
+  display: grid;
+  place-items: center;
+  color: #314357;
+  font-size: 15px;
+}
+
+@media (max-width: 760px) {
+  .title {
+    font-size: 28px;
+  }
+
+  .metaRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .saveBar {
+    right: 12px;
+    left: 12px;
+    justify-content: flex-end;
+  }
+}

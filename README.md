@@ -56,6 +56,10 @@ Open shared settings UI:
 ```
 
 The settings UI is singleton per user. If already running, launching again re-opens the same UI.
+The settings UI is client-rendered (component-based) and saves through JSON APIs without page refreshes.
+UI endpoints:
+- `GET /api/settings`
+- `PUT /api/settings`
 
 ## Client award recommendation
 

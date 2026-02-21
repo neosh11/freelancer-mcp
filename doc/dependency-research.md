@@ -73,6 +73,13 @@ Key implementation outcomes:
   - Pros: tiny dependency, predictable cross-platform behavior.
   - Cons: browser launch can be blocked in headless/server contexts.
 
+### 5) `react` + `react-dom` (settings UI frontend)
+- Reason selected: mature component model for a maintainable local settings UI with async save (no full refresh), predictable state flow, and strong ecosystem support.
+- Source distribution: official UMD production builds are embedded as static assets for runtime independence from Node/npm.
+- Tradeoffs:
+  - Pros: component reuse, better UX for partial updates, large community and tooling ecosystem.
+  - Cons: larger static payload compared to server-rendered HTML.
+
 ## Considered but not selected
 
 ### `spf13/viper` (configuration framework)
@@ -91,7 +98,7 @@ Key implementation outcomes:
 - Unit/parity: `go test ./...`
 - Live sandbox manual test:
   - `./scripts/run_live_sandbox_e2e.sh`
-  - requires `FREELANCER_OAUTH_TOKEN` and defaults to sandbox base URL.
+  - requires `FREELANCER_PAT` and defaults to sandbox base URL.
 - Live sandbox client lifecycle smoke:
   - `./scripts/run_live_client_ops_smoke.sh`
 - Local singleton UI smoke:
